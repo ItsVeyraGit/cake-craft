@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cake Designer &mdash; Cake Craft</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/three@0.153.0/build/three.min.js"
+    ></script>
+    <script defer src="cake3d.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="wordmark" href="index.html">Cake Craft</a>
+        <nav class="site-nav" aria-label="Main">
+          <a href="index.html">Home</a>
+          <a href="designer.html" aria-current="page">Designer</a>
+          <a href="about.html">About us</a>
+          <a href="ideas.html">Ideas</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell designer-shell">
+      <header class="designer-heading">
+        <h1>Cake designer</h1>
+        <p>Choose your cake and watch the preview update as you go.</p>
+      </header>
+      <div class="workspace">
+        <section class="panel preview-panel" aria-labelledby="preview-title">
+          <div class="panel-heading preview-heading">
+            <h2 id="preview-title">3D preview</h2>
+            <div class="view-actions">
+              <button
+                type="button"
+                class="button quiet"
+                id="undo-btn"
+                aria-label="Undo"
+                disabled
+              >
+                Undo
+              </button>
+              <button
+                type="button"
+                class="button quiet"
+                id="redo-btn"
+                aria-label="Redo"
+                disabled
+              >
+                Redo
+              </button>
+              <button
+                type="button"
+                class="button quiet"
+                id="reset-rotation-btn"
+              >
+                Reset view
+              </button>
+              <button
+                type="button"
+                class="button quiet"
+                id="lock-view-btn"
+                aria-pressed="false"
+              >
+                Lock view
+              </button>
+            </div>
+          </div>
+          <div class="cake-preview">
+            <p class="preview-error" id="preview-error" hidden>
+              3D preview is unavailable in this browser.
+            </p>
+            <canvas
+              id="cake3d"
+              tabindex="0"
+              aria-label="3D cake preview"
+              aria-describedby="preview-hint"
+            ></canvas>
+          </div>
+          <div class="preview-footer">
+            <p id="preview-hint" role="status">
+              Drag to rotate. Scroll to zoom.
+            </p>
+            <p id="cake-size-display"></p>
+          </div>
+        </section>
+        <section class="panel settings-panel" aria-labelledby="settings-title">
+          <div class="panel-heading">
+            <h2 id="settings-title">Customize</h2>
+          </div>
+          <div class="settings-content">
+            <div class="tabs" role="tablist" aria-label="Cake options">
+              <button
+                type="button"
+                role="tab"
+                id="basics-tab"
+                aria-selected="true"
+                aria-controls="tab-cake-basics"
+              >
+                Cake
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="decor-tab"
+                aria-selected="false"
+                aria-controls="tab-cake-decor"
+                tabindex="-1"
+              >
+                Decorations
+              </button>
+            </div>
+            <div
+              id="tab-cake-basics"
+              class="tab-panel field-grid"
+              role="tabpanel"
+              aria-labelledby="basics-tab"
+            >
+              <label class="field" for="cake-shape-select">
+                Shape
+                <select id="cake-shape-select">
+                  <option value="round">Round</option>
+                  <option value="square">Square</option>
+                </select>
+              </label>
+              <label class="field" for="cake-flavor-select">
+                Flavor
+                <select id="cake-flavor-select">
+                  <option value="vanilla">Vanilla</option>
+                  <option value="chocolate">Chocolate</option>
+                  <option value="strawberry">Strawberry</option>
+                  <option value="blueberry">Blueberry</option>
+                </select>
+              </label>
+              <label class="field" for="cake-tiers-select">
+                Tiers
+                <select id="cake-tiers-select">
+                  <option value="1">1 tier</option>
+                  <option value="2">2 tiers</option>
+                  <option value="3">3 tiers</option>
+                </select>
+              </label>
+              <label class="field" for="cake-size-select">
+                Size
+                <select id="cake-size-select">
+                  <option value="small">15 cm / 6 in</option>
+                  <option value="medium">20 cm / 8 in</option>
+                  <option value="large">25 cm / 10 in</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </label>
+              <label class="field" for="frosting-color-select">
+                Frosting
+                <select id="frosting-color-select">
+                  <option value="#fff5e8">Vanilla buttercream</option>
+                  <option value="#f3a6bb">Strawberry pink</option>
+                  <option value="#a9c5e8">Blueberry blue</option>
+                  <option value="#d5b5e8">Lavender</option>
+                  <option value="#8b5c45">Chocolate</option>
+                  <option value="#a8bd87">Pistachio</option>
+                </select>
+              </label>
+              <label class="field" for="filling-color-select">
+                Filling
+                <select id="filling-color-select">
+                  <option value="#f3a6bb">Strawberry</option>
+                  <option value="#8b5c45">Chocolate</option>
+                  <option value="#f5d774">Lemon</option>
+                  <option value="#fff5e8">Vanilla cream</option>
+                  <option value="#a9c5e8">Blueberry</option>
+                </select>
+              </label>
+              <label class="field" for="drip-style-select">
+                Drip style
+                <select id="drip-style-select">
+                  <option value="none">No drips</option>
+                  <option value="short">Short drips</option>
+                  <option value="long">Long drips</option>
+                </select>
+              </label>
+              <label class="field" for="border-style-select">
+                Piped border
+                <select id="border-style-select">
+                  <option value="none">No border</option>
+                  <option value="pearls">Piped pearls</option>
+                  <option value="swirl">Swirl border</option>
+                </select>
+              </label>
+            </div>
+            <div
+              id="tab-cake-decor"
+              class="tab-panel decor-settings"
+              role="tabpanel"
+              aria-labelledby="decor-tab"
+              hidden
+            >
+              <div class="decor-group">
+                <div class="decor-heading">
+                  <h3>Sprinkles</h3>
+                  <button
+                    type="button"
+                    class="button quiet"
+                    id="sprinkles-toggle-btn"
+                    aria-pressed="false"
+                  >
+                    Add sprinkles
+                  </button>
+                </div>
+                <label class="field" for="sprinkle-color-select">
+                  Color
+                  <select id="sprinkle-color-select">
+                    <option value="multi">Multicolor</option>
+                    <option value="#ff69b4">Pink</option>
+                    <option value="#6ec6ff">Blue</option>
+                    <option value="#fff176">Yellow</option>
+                    <option value="#81c784">Green</option>
+                    <option value="#ff8a65">Orange</option>
+                    <option value="#ba68c8">Purple</option>
+                  </select>
+                </label>
+              </div>
+              <div class="decor-group">
+                <h3>Decorations</h3>
+                <label class="field" for="decoration-type-select">
+                  Add decoration
+                  <select id="decoration-type-select">
+                    <option value="strawberry">Strawberry</option>
+                    <option value="candle">Candle</option>
+                    <option value="flower">Flower</option>
+                    <option value="chocolate">Chocolate piece</option>
+                    <option value="fruit">Blueberry</option>
+                  </select>
+                </label>
+                <label class="field" for="decoration-color-select">
+                  Decoration color
+                  <select id="decoration-color-select">
+                    <option value="#ff4b6e">Berry red</option>
+                    <option value="#f3a6bb">Pink</option>
+                    <option value="#a9c5e8">Blue</option>
+                    <option value="#d5b5e8">Lilac</option>
+                    <option value="#f5d774">Golden</option>
+                    <option value="#8b5c45">Chocolate</option>
+                    <option value="#fff5e8">Cream</option>
+                  </select>
+                </label>
+                <div class="decor-actions">
+                  <button
+                    type="button"
+                    class="button quiet"
+                    id="strawberry-draggable"
+                    aria-pressed="false"
+                  >
+                    Place decoration
+                  </button>
+                  <button
+                    type="button"
+                    class="button quiet"
+                    id="delete-strawberry-btn"
+                    aria-pressed="false"
+                    disabled
+                  >
+                    Remove selected
+                  </button>
+                </div>
+                <div
+                  class="selection-tools"
+                  aria-label="Selected decoration tools"
+                >
+                  <div class="decor-heading">
+                    <h3 id="selection-label">No decoration selected</h3>
+                    <button
+                      type="button"
+                      class="button quiet"
+                      id="duplicate-decoration-btn"
+                      disabled
+                    >
+                      Duplicate
+                    </button>
+                  </div>
+                  <label class="field" for="decoration-x-input"
+                    >Horizontal position
+                    <input
+                      id="decoration-x-input"
+                      type="range"
+                      min="-100"
+                      max="100"
+                      value="0"
+                      disabled
+                    />
+                  </label>
+                  <label class="field" for="decoration-z-input"
+                    >Depth position
+                    <input
+                      id="decoration-z-input"
+                      type="range"
+                      min="-100"
+                      max="100"
+                      value="0"
+                      disabled
+                    />
+                  </label>
+                  <label class="field" for="decoration-rotation-input"
+                    >Rotation
+                    <input
+                      id="decoration-rotation-input"
+                      type="range"
+                      min="0"
+                      max="359"
+                      value="0"
+                      disabled
+                    />
+                  </label>
+                  <label class="field" for="decoration-scale-input"
+                    >Size
+                    <input
+                      id="decoration-scale-input"
+                      type="range"
+                      min="50"
+                      max="180"
+                      value="100"
+                      disabled
+                    />
+                  </label>
+                  <p class="tool-hint">
+                    Select a decoration in the preview to edit it. Drag it to
+                    reposition.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="settings-footer">
+            <p id="save-status" hidden>Saved in this browser</p>
+            <button type="button" class="button quiet" id="reset-all-btn">
+              Reset design
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
